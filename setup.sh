@@ -4,12 +4,14 @@
 #
 #   bash setup.sh            install and set up
 #   bash setup.sh --check    only report what is missing, change nothing
+#   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/hello-make-studio/make-setup/main/setup.sh)"
+#                            the same without a clone; the Brewfile is fetched from GitHub
 #
 # Steps: Homebrew, the tools in Brewfile, PATH for Node and Claude Code,
 # Claude Code, git identity, GitHub login.
 set -euo pipefail
 
-here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+raw_base="https://raw.githubusercontent.com/hello-make-studio/make-setup/main"
 check_only=false
 [[ "${1:-}" == "--check" ]] && check_only=true
 min_node=22
@@ -37,7 +39,14 @@ login_node_major() {
 }
 
 [[ "$(uname -s)" == "Darwin" ]] || { echo "Dieses Skript ist für macOS."; exit 1; }
-[[ -f "$here/Brewfile" ]] || { echo "Brewfile fehlt neben setup.sh ($here)."; exit 1; }
+# Brewfile next to the script, or from GitHub when the script runs without a clone.
+script="${BASH_SOURCE[0]:-}"
+if [[ -n "$script" && -f "$(dirname "$script")/Brewfile" ]]; then
+  brewfile="$(cd "$(dirname "$script")" && pwd)/Brewfile"
+else
+  brewfile="$(mktemp -d)/Brewfile"
+  curl -fsSL "$raw_base/Brewfile" -o "$brewfile" || { echo "Brewfile konnte nicht geladen werden."; exit 1; }
+fi
 if [[ "$(id -u)" -eq 0 ]]; then echo "Bitte ohne sudo ausführen."; exit 1; fi
 
 # --- Homebrew ---
@@ -73,14 +82,25 @@ own_node=false
 skip=""
 $own_node && skip="node@$min_node"
 if [[ -n "$brew_bin" ]]; then
+  # Apps installed by hand (e.g. GitHub Desktop) stay as they are; brew would refuse to overwrite them.
+  cask_skip=""
+  while read -r c; do
+    [[ -z "$c" ]] && continue
+    brew list --cask "$c" >/dev/null 2>&1 && continue
+    app="$(brew info --cask --json=v2 "$c" | grep -oE '"[^"/]+\.app"' | head -1 | tr -d '"')"
+    [[ -n "$app" && -d "/Applications/$app" ]] && cask_skip="$cask_skip $c"
+  done <<< "$(brew bundle list --file="$brewfile" --cask)"
   if $check_only; then
-    open_tools="$(brew bundle list --file="$here/Brewfile" --formula | while read -r f; do
-      [[ "$f" == "$skip" ]] && continue
-      brew list --formula "$f" >/dev/null 2>&1 || echo "$f"; done)"
+    open_tools="$( { brew bundle list --file="$brewfile" --formula | while read -r f; do
+        [[ "$f" == "$skip" ]] && continue
+        brew list --formula "$f" >/dev/null 2>&1 || echo "$f"; done
+      brew bundle list --file="$brewfile" --cask | while read -r c; do
+        [[ " $cask_skip " == *" $c "* ]] && continue
+        brew list --cask "$c" >/dev/null 2>&1 || echo "$c"; done; } )"
     if [[ -z "$open_tools" ]]; then good "alle installiert"
     else while read -r f; do miss "$f"; done <<< "$open_tools"; fi
   else
-    HOMEBREW_BUNDLE_BREW_SKIP="$skip" brew bundle --file="$here/Brewfile"
+    HOMEBREW_BUNDLE_BREW_SKIP="$skip" HOMEBREW_BUNDLE_CASK_SKIP="${cask_skip# }" brew bundle --file="$brewfile"
     good "alle installiert"
   fi
 fi

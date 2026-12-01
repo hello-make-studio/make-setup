@@ -4,11 +4,13 @@ Richtet einen Mac für AI Design Coding bei Make Studio ein. Das Skript kann bel
 
 ## Einrichten
 
-Repository als ZIP laden oder klonen, dann im Terminal im Ordner:
+Im Terminal:
 
 ```sh
-bash setup.sh
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/hello-make-studio/make-setup/main/setup.sh)"
 ```
+
+Aus einem Klon geht dasselbe mit `bash setup.sh`.
 
 Unterwegs fragt es nach dem Mac-Passwort (für Homebrew, beim Tippen erscheint nichts), nach Name und E-Mail für Git, falls noch nicht gesetzt, und öffnet den Browser für die Anmeldung bei GitHub. Danach ein neues Terminalfenster öffnen.
 
@@ -23,6 +25,7 @@ bash setup.sh --check
 | Werkzeug | Wofür |
 |---|---|
 | Homebrew | Grundlage, installiert auch die Xcode Command Line Tools mit Git |
+| GitHub Desktop | Klonen, Committen, Pushen ohne Terminal; ein von Hand installiertes bleibt unangetastet |
 | `gh` | Repositories anlegen, Secrets setzen, Deploys verfolgen |
 | Node 22 | Vite, Prüfskript, Hooks des Plugins; dieselbe Hauptversion wie in der Deploy-Action |
 | `ffmpeg`, `cwebp` | Videos und Bilder fürs Web aufbereiten |
@@ -37,4 +40,6 @@ Nicht hier: der Browser für Playwright. Er gehört zur Playwright-Version des P
 
 Die Werkzeugliste steht nur im `Brewfile`. Ändert sich die Node-Version, ändern sich `Brewfile`, `min_node` in `setup.sh` und die Deploy-Action der Vorlage in `make-plugins` gemeinsam.
 
-Die Anleitung fürs Team steht im Make Wiki unter „Rechner für AI Design Coding einrichten“.
+Die Anleitung fürs Team steht im Make Wiki auf „AI Design Coding: So arbeiten wir mit dem Plugin make-design-coding“, Abschnitt „Installieren“. Das Plugin `make-design-coding` prüft vor dem Projektstart mit `scripts/check-machine.mjs`, ob alles da ist.
+
+Das Repository ist öffentlich. Hier kommt nichts hinein, das nicht öffentlich sein darf: keine Zugangsdaten, keine Namen von Kund·innen, keine internen Pfade.
