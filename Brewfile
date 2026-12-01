@@ -8,3 +8,4 @@ brew "ffmpeg"   # prepare videos for the web
 brew "webp"     # cwebp: prepare images for the web
 
 cask "github"   # GitHub Desktop: clone, commit, push without the terminal
+cask "grok-build-app"  # editor with Claude Code as extension (formerly Cursor)

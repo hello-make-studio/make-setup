@@ -87,8 +87,13 @@ if [[ -n "$brew_bin" ]]; then
   while read -r c; do
     [[ -z "$c" ]] && continue
     brew list --cask "$c" >/dev/null 2>&1 && continue
-    app="$(brew info --cask --json=v2 "$c" | grep -oE '"[^"/]+\.app"' | head -1 | tr -d '"')"
-    [[ -n "$app" && -d "/Applications/$app" ]] && cask_skip="$cask_skip $c"
+    # The app's current file name plus every name of the cask (catches renamed apps, e.g. Cursor -> Grok Build).
+    info="$(brew info --cask --json=v2 "$c")"
+    names="$( { grep -oE '"[^"/]+\.app"' <<< "$info" | tr -d '"'
+      sed -nE 's/.*"name": *\[([^]]*)\].*/\1/p' <<< "$(tr -d '\n' <<< "$info")" | tr ',' '\n' | sed -E 's/^ *"//; s/" *$//; s/$/.app/'; } )"
+    while read -r app; do
+      [[ -n "$app" && -d "/Applications/$app" ]] && { cask_skip="$cask_skip $c"; break; }
+    done <<< "$names"
   done <<< "$(brew bundle list --file="$brewfile" --cask)"
   if $check_only; then
     open_tools="$( { brew bundle list --file="$brewfile" --formula | while read -r f; do

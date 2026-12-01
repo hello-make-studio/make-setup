@@ -26,6 +26,7 @@ bash setup.sh --check
 |---|---|
 | Homebrew | Grundlage, installiert auch die Xcode Command Line Tools mit Git |
 | GitHub Desktop | Klonen, Committen, Pushen ohne Terminal; ein von Hand installiertes bleibt unangetastet |
+| Grok Build (vormals Cursor) | Editor, in dem Claude Code als Erweiterung läuft; ein vorhandenes Cursor bleibt unangetastet |
 | `gh` | Repositories anlegen, Secrets setzen, Deploys verfolgen |
 | Node 22 | Vite, Prüfskript, Hooks des Plugins; dieselbe Hauptversion wie in der Deploy-Action |
 | `ffmpeg`, `cwebp` | Videos und Bilder fürs Web aufbereiten |
