@@ -28,12 +28,12 @@ bash setup.sh --check
 | GitHub Desktop | Klonen, Committen, Pushen ohne Terminal; ein von Hand installiertes bleibt unangetastet |
 | Grok Build (vormals Cursor) | Editor, in dem Claude Code als Erweiterung läuft; ein vorhandenes Cursor bleibt unangetastet |
 | `gh` | Repositories anlegen, Secrets setzen, Deploys verfolgen |
-| Node 22 | Vite, Prüfskript, Hooks des Plugins; dieselbe Hauptversion wie in der Deploy-Action |
+| Node 24 | Vite, Prüfskript, Hooks des Plugins; dieselbe Hauptversion wie in der Deploy-Action |
 | `ffmpeg`, `cwebp` | Videos und Bilder fürs Web aufbereiten |
 | Claude Code | über den offiziellen Installer, `~/.local/bin` kommt in den PATH |
 | Git-Identität, GitHub-Login | `git config --global`, `gh auth login` |
 
-Wer schon Node 22 oder neuer über nvm, fnm o. Ä. nutzt, behält es; Homebrew installiert dann keinen zweiten Node. Pfade trägt das Skript in `~/.zprofile` ein, jeweils mit der Zeile `# make-setup` davor.
+Wer schon Node 24 oder neuer über nvm, fnm o. Ä. nutzt, behält es; Homebrew installiert dann keinen zweiten Node. Pfade trägt das Skript in `~/.zprofile` ein, jeweils mit der Zeile `# make-setup` davor.
 
 Nicht hier: der Browser für Playwright. Er gehört zur Playwright-Version des Projekts und kommt beim Projektstart mit `npx playwright install chromium`.
 

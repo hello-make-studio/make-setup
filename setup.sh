@@ -14,7 +14,7 @@ set -euo pipefail
 raw_base="https://raw.githubusercontent.com/hello-make-studio/make-setup/main"
 check_only=false
 [[ "${1:-}" == "--check" ]] && check_only=true
-min_node=22
+min_node=24
 profile="$HOME/.zprofile"
 marker="# make-setup"
 missing=0
